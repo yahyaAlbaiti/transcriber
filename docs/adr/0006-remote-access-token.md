@@ -1,0 +1,9 @@
+# Remote access with one shared bearer token
+
+Remote access is opt-in. If `TRANSCRIBER_AUTH_TOKEN` is unset, the app keeps its exact localhost-only behavior: no authentication layer, no accounts, no CORS policy. If it is set, every request must present the token as `Authorization: Bearer <token>`; comparison is constant-time. For browser use, a valid `?token=...` bootstraps an HttpOnly cookie so the HTML, bundled assets, and download links keep working without putting the token in every link. The token is still the single credential.
+
+This is a **single-user shared-secret** model, not multi-tenant isolation. Anyone with the token has full access to every Job, artifact, and upload. There is no per-user ownership, revocation list, rate limit, or audit trail. TLS is not implemented in the app: exposing it beyond a trusted machine requires a reverse proxy (Nginx/Caddy) that terminates TLS, and the app should stay on plain HTTP behind that proxy. The threat model is "keep casual network users out of a personal tool," not "resist a compromised host or a determined attacker."
+
+**Amendment (Queue Sheet UI):** the UI shell (`GET /`) and `/static/*` assets are served without a token, because a browser cannot render a token prompt from a 401 JSON body. They contain no Job data. Every data route (`/upload`, `/status`, `/jobs`, `/output`) still requires the token or the HttpOnly cookie; this changes how the prompt reaches the user, not the shared-secret model.
+
+**Considered Options**: per-user accounts and sessions, rejected as disproportionate for one operator; relying only on a reverse proxy's auth, rejected because the app should be safe when bound to a LAN interface without extra infrastructure; query-string-only tokens, rejected because they leak into history and logs — accepted only as a one-time cookie bootstrap.

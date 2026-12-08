@@ -1,0 +1,3131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23456de6'/%3E%3Cpath d='M5 10v4M9 7v10M13 4v16M17 8v8M21 11v2' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>Transcriber</title>
+<style>
+  @font-face {
+    font-family: "Inter";
+    src: url("/static/fonts/Inter-400.woff2") format("woff2");
+    font-weight: 400; font-style: normal; font-display: swap;
+  }
+  @font-face {
+    font-family: "Inter";
+    src: url("/static/fonts/Inter-500.woff2") format("woff2");
+    font-weight: 500; font-style: normal; font-display: swap;
+  }
+  @font-face {
+    font-family: "Inter";
+    src: url("/static/fonts/Inter-600.woff2") format("woff2");
+    font-weight: 600; font-style: normal; font-display: swap;
+  }
+  @font-face {
+    font-family: "Inter";
+    src: url("/static/fonts/Inter-700.woff2") format("woff2");
+    font-weight: 700; font-style: normal; font-display: swap;
+  }
+  @font-face {
+    font-family: "Plex Mono";
+    src: url("/static/fonts/IBMPlexMono-400.woff2") format("woff2");
+    font-weight: 400; font-style: normal; font-display: swap;
+  }
+  @font-face {
+    font-family: "Plex Mono";
+    src: url("/static/fonts/IBMPlexMono-500.woff2") format("woff2");
+    font-weight: 500; font-style: normal; font-display: swap;
+  }
+  @font-face {
+    font-family: "Plex Mono";
+    src: url("/static/fonts/IBMPlexMono-600.woff2") format("woff2");
+    font-weight: 600; font-style: normal; font-display: swap;
+  }
+
+  :root {
+    /* palette */
+    --bg: #f6f8fc;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #e6eaf0;
+    --border-strong: #e5ebf2;
+    --divider: #e6eaf0;
+    --text: #182230;
+    --text-muted: #667085;
+    --text-faint: #98a2b3;
+    --accent: #456de6;
+    --accent-ink: #3155c6;
+    --accent-soft: #eef2ff;
+    --accent-softer: #dce5ff;
+    --success: #16845b;
+    --success-soft: #eaf7f0;
+    --danger: #b42318;
+    --danger-soft: #fef3f2;
+    --warning: #b54708;
+    --warning-soft: #fffaeb;
+    --neutral-soft: #f2f4f7;
+
+    /* shape + elevation */
+    --shadow-card: 0 3px 12px rgba(20, 31, 51, .06);
+    --shadow-pop: 0 18px 40px rgba(20, 31, 51, .14);
+    --focus-ring: 0 0 0 3px rgba(69, 109, 230, .25);
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 14px;
+
+    /* layout */
+    --sidebar-w: 240px;
+    --topbar-h: 56px;
+    --content-max: 1080px;
+
+    --font-ui: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body { margin: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body.is-locked { overflow: hidden; }
+
+  h1, h2, h3, h4, p { margin: 0; }
+  a { color: var(--accent); }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  input { font: inherit; color: inherit; }
+  ::selection { background: var(--accent-softer); }
+
+  :focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+    border-radius: var(--radius-md);
+  }
+
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  [hidden] { display: none !important; }
+
+  /* ── shell ─────────────────────────────────────────────── */
+
+  .app { min-height: 100vh; }
+
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--sidebar-w);
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding: 24px 20px 20px;
+    background: var(--surface);
+    border-right: 1px solid var(--border-strong);
+    z-index: 30;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--text);
+  }
+
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: var(--accent);
+    display: grid;
+    place-items: center;
+    color: #fff;
+    flex: none;
+    box-shadow: 0 4px 10px rgba(69, 109, 230, .28);
+  }
+
+  .brand-mark svg { width: 17px; height: 17px; }
+
+  .brand-name {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -.02em;
+  }
+
+  .eyebrow {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .nav-group { display: flex; flex-direction: column; gap: 4px; }
+
+  .nav-label { padding: 0 10px 6px; }
+
+  .nav-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 38px;
+    padding: 0 10px;
+    border-radius: var(--radius-md);
+    color: var(--text-muted);
+    text-decoration: none;
+    font-weight: 500;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    width: 100%;
+  }
+
+  .nav-item svg {
+    width: 17px; height: 17px; flex: none;
+    stroke: currentColor; fill: none;
+    stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+  }
+
+  .nav-item:hover { background: var(--surface-2); color: var(--text); }
+
+  .nav-item[aria-current="page"] {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+
+  .nav-item[aria-current="page"]::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    width: 4px;
+    height: 20px;
+    border-radius: 3px;
+    background: var(--accent);
+  }
+
+  .nav-item .nav-badge {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent-ink);
+    background: var(--surface);
+    border: 1px solid var(--accent-softer);
+    border-radius: 20px;
+    padding: 1px 7px;
+  }
+
+  .sidebar-divider { height: 1px; background: var(--divider); margin: 2px 0; }
+
+  .privacy-card {
+    margin-top: auto;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface-2);
+  }
+
+  .privacy-title {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 12px; font-weight: 600; margin-bottom: 4px;
+  }
+
+  .privacy-card p {
+    font-size: 11px; line-height: 1.45; color: var(--text-muted);
+  }
+
+  .profile {
+    display: flex; align-items: center; gap: 10px;
+    padding-top: 4px;
+  }
+
+  .avatar {
+    width: 32px; height: 32px; border-radius: 16px;
+    background: var(--accent-softer);
+    color: var(--accent-ink);
+    display: grid; place-items: center;
+    font-size: 11px; font-weight: 600; flex: none;
+  }
+
+  .profile-name { font-size: 12px; font-weight: 600; }
+  .profile-sub { font-size: 11px; color: var(--text-muted); }
+
+  .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--text-faint); flex: none;
+  }
+  .dot.is-success { background: var(--success); }
+  .dot.is-danger { background: var(--danger); }
+  .dot.is-warning { background: var(--warning); }
+  .dot.is-accent { background: var(--accent); }
+  .dot.is-pulse { animation: pulse 1.8s ease-in-out infinite; }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(69, 109, 230, .35); }
+    50% { box-shadow: 0 0 0 4px rgba(69, 109, 230, 0); }
+  }
+
+  .workspace {
+    margin-left: var(--sidebar-w);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    height: var(--topbar-h);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 32px;
+    background: rgba(255, 255, 255, .88);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .crumbs {
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .crumbs b { color: var(--text); font-weight: 500; }
+
+  .topbar-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .system-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .system-pill.is-danger { color: var(--danger); border-color: #f6d3cf; background: var(--danger-soft); }
+  .system-pill.is-warning { color: var(--warning); border-color: #f2ddb3; background: var(--warning-soft); }
+  .system-pill.is-success { color: var(--success); }
+  .system-pill .dot.is-success { background: var(--success); }
+
+  .icon-btn {
+    display: none;
+    width: 36px; height: 36px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    place-items: center;
+  }
+  .icon-btn svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+
+  .content {
+    width: 100%;
+    max-width: calc(var(--content-max) + 64px);
+    margin: 0 auto;
+    padding: 28px 32px 64px;
+    flex: 1;
+  }
+
+  /* Programmatic focus for the skip target must not paint a ring around the
+     whole workspace. */
+  .content:focus { outline: none; box-shadow: none; }
+
+  .page-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .page-head h1 {
+    font-size: 26px;
+    line-height: 1.45;
+    font-weight: 700;
+    letter-spacing: -.025em;
+  }
+
+  .page-sub {
+    margin-top: 3px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .page-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .stack { display: flex; flex-direction: column; gap: 20px; }
+  .stack-sm { display: flex; flex-direction: column; gap: 12px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+
+  .card-pad { padding: 22px; }
+  .card-pad-sm { padding: 16px; }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--divider);
+  }
+
+  .card-head h2 { font-size: 15px; font-weight: 600; }
+
+  .section-title { font-size: 15px; font-weight: 600; }
+
+  .muted { color: var(--text-muted); }
+  .faint { color: var(--text-faint); }
+  .small { font-size: 12px; }
+  .micro { font-size: 11px; }
+  .mono { font-family: var(--font-mono); }
+  .nowrap { white-space: nowrap; }
+
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-align: center;
+    padding: 34px 22px;
+    color: var(--text-muted);
+  }
+
+  .empty-state strong { color: var(--text); font-weight: 600; font-size: 13px; }
+  .empty-state p { font-size: 12px; max-width: 340px; }
+
+  .empty-icon {
+    width: 42px; height: 42px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    display: grid; place-items: center;
+    margin-bottom: 4px;
+    color: var(--text-faint);
+  }
+  .empty-icon svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.6; }
+
+  /* ── buttons, pills, controls ──────────────────────────── */
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 40px;
+    padding: 0 15px;
+    border-radius: var(--radius-md);
+    border: 1px solid transparent;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background .15s ease, border-color .15s ease, color .15s ease;
+  }
+
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+  .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 3px 8px rgba(69, 109, 230, .24); }
+  .btn-primary:hover:not(:disabled) { background: #3a61d8; }
+  .btn-primary:disabled { background: #a9bcf3; box-shadow: none; }
+
+  .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border); }
+  .btn-secondary:hover:not(:disabled) { background: var(--surface-2); }
+
+  .btn-ghost { background: transparent; color: var(--text-muted); height: 32px; padding: 0 9px; }
+  .btn-ghost:hover:not(:disabled) { background: var(--surface-2); color: var(--text); }
+
+  .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: #f6d3cf; }
+  .btn-danger:hover:not(:disabled) { background: #fde8e6; }
+
+  .btn-sm { height: 32px; padding: 0 11px; font-size: 11px; }
+  .btn-block { width: 100%; }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 22px;
+    padding: 0 9px;
+    border-radius: 20px;
+    background: var(--neutral-soft);
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .pill .dot { width: 6px; height: 6px; }
+
+  .pill-running { background: var(--accent-soft); color: var(--accent-ink); }
+  .pill-done { background: var(--success-soft); color: var(--success); }
+  .pill-error { background: var(--danger-soft); color: var(--danger); }
+  .pill-interrupted { background: var(--warning-soft); color: var(--warning); }
+  .pill-cancelled { background: var(--neutral-soft); color: var(--text-muted); }
+  .pill-skipped { background: var(--surface-2); color: var(--text-faint); border: 1px solid var(--border); }
+  .pill-plain { background: var(--surface); border: 1px solid var(--border); color: var(--text-muted); }
+
+  .count-pill {
+    display: inline-flex;
+    align-items: center;
+    height: 22px;
+    padding: 0 9px;
+    border-radius: 20px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  .search {
+    position: relative;
+    flex: 1;
+    min-width: 180px;
+    max-width: 380px;
+    margin-left: auto;
+  }
+  .search svg {
+    position: absolute;
+    left: 11px; top: 50%;
+    transform: translateY(-50%);
+    width: 15px; height: 15px;
+    stroke: var(--text-faint); fill: none; stroke-width: 1.8;
+    pointer-events: none;
+  }
+  .search input {
+    width: 100%;
+    height: 38px;
+    padding: 0 12px 0 34px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    font-size: 12px;
+    outline: none;
+  }
+  .search input::placeholder { color: var(--text-faint); }
+  .search input:focus { border-color: var(--accent); box-shadow: var(--focus-ring); }
+
+  .segmented {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+  .segment {
+    height: 30px;
+    padding: 0 11px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .segment:hover { color: var(--text); }
+  .segment[aria-pressed="true"] {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 3px rgba(20, 31, 51, .1);
+  }
+
+  /* ── home: readiness metrics ───────────────────────────── */
+
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .metric {
+    padding: 16px 17px;
+    min-width: 0;
+  }
+
+  .metric-label { margin-bottom: 7px; }
+
+  .metric-value {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -.015em;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .metric-value.is-danger { color: var(--danger); }
+  .metric-value.is-warning { color: var(--warning); }
+
+  .metric-line {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin-top: 5px;
+    font-size: 11px;
+    color: var(--text-muted);
+    min-height: 16px;
+  }
+  .metric-line .dot { margin-top: 5px; }
+  .metric-line span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* ── home: upload ──────────────────────────────────────── */
+
+  .upload-card { padding: 14px; }
+
+  .dropzone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 7px;
+    padding: 30px 22px 26px;
+    border: 1.5px dashed #d7ddea;
+    border-radius: var(--radius-xl);
+    background: var(--surface);
+    transition: border-color .15s ease, background .15s ease;
+  }
+
+  .dropzone.is-over {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .upload-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: var(--radius-xl);
+    background: var(--accent-soft);
+    display: grid;
+    place-items: center;
+    margin-bottom: 3px;
+    color: var(--accent);
+  }
+  .upload-icon svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+  .upload-title { font-size: 19px; font-weight: 600; letter-spacing: -.015em; }
+  .upload-help { font-size: 12px; color: var(--text-muted); }
+
+  .format-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin: 8px 0 10px;
+  }
+
+  .format-pill {
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .04em;
+  }
+
+  .upload-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .upload-quiet { font-size: 11px; color: var(--text-faint); }
+
+  .file-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 12px;
+  }
+
+  .file-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    max-width: 100%;
+    padding: 5px 7px 5px 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--surface-2);
+    font-size: 11px;
+  }
+  .file-chip .chip-name { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file-chip .chip-size { color: var(--text-faint); }
+  .chip-remove {
+    display: grid; place-items: center;
+    width: 20px; height: 20px;
+    border: 0; border-radius: 5px;
+    background: transparent; color: var(--text-faint);
+    font-size: 14px; line-height: 1;
+  }
+  .chip-remove:hover { background: var(--neutral-soft); color: var(--danger); }
+
+  .notice {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    background: var(--warning-soft);
+    border: 1px solid #f2ddb3;
+    color: var(--warning);
+    font-size: 12px;
+  }
+  .notice.is-error { background: var(--danger-soft); border-color: #f6d3cf; color: var(--danger); }
+
+  /* ── home: queue ───────────────────────────────────────── */
+
+  .queue-list { display: flex; flex-direction: column; }
+
+  .queue-row {
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 22px;
+    border-top: 1px solid var(--divider);
+    text-decoration: none;
+    color: inherit;
+  }
+  .queue-row:first-child { border-top: 0; }
+  .queue-row:hover { background: var(--surface-2); }
+
+  .file-tile {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: grid; place-items: center;
+    flex: none;
+  }
+  .file-tile svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linejoin: round; }
+
+  .row-title {
+    font-size: 13px;
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  a.row-title { display: block; color: inherit; text-decoration: none; }
+  a.row-title:hover { color: var(--accent); }
+  .row-meta { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+  .row-meta .sep { color: var(--text-faint); padding: 0 3px; }
+
+  .row-chevron {
+    width: 16px; height: 16px;
+    stroke: var(--text-faint); fill: none; stroke-width: 1.8;
+  }
+
+  .row-action {
+    border: 0;
+    background: transparent;
+    color: var(--text-faint);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 6px;
+    border-radius: 5px;
+  }
+  .row-action:hover { background: var(--neutral-soft); color: var(--danger); }
+
+  .queue-group-label {
+    padding: 9px 22px 5px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    background: var(--surface-2);
+    border-top: 1px solid var(--divider);
+  }
+
+  /* ── processing ────────────────────────────────────────── */
+
+  .current-file {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 22px;
+  }
+
+  .file-tile-lg {
+    width: 46px; height: 46px;
+    border-radius: 11px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: grid; place-items: center;
+    flex: none;
+  }
+  .file-tile-lg svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linejoin: round; }
+
+  .current-file-main { min-width: 0; flex: 1; }
+  .current-file-main .row-title { font-size: 14px; font-weight: 600; }
+
+  .current-file-side { display: flex; align-items: center; gap: 10px; }
+
+  .stage-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 22px 6px;
+  }
+
+  .eta { font-size: 11px; color: var(--text-faint); }
+
+  .stages { padding: 6px 10px 10px; }
+
+  .stage {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 12px;
+    border-radius: var(--radius-md);
+  }
+
+  .stage + .stage { margin-top: 1px; }
+
+  .stage-num {
+    width: 30px; height: 30px;
+    border-radius: var(--radius-md);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    display: grid; place-items: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-faint);
+  }
+
+  .stage.is-active .stage-num {
+    background: var(--accent-soft);
+    border-color: var(--accent-softer);
+    color: var(--accent-ink);
+  }
+  .stage.is-done .stage-num {
+    background: var(--success-soft);
+    border-color: #d2ecdf;
+    color: var(--success);
+  }
+
+  .stage-main { min-width: 0; }
+  .stage-title { font-size: 13px; font-weight: 500; }
+  .stage.is-waiting .stage-title { color: var(--text-muted); }
+  .stage-desc { font-size: 11px; color: var(--text-faint); margin-top: 1px; }
+  .stage-text { min-width: 0; }
+
+  .stage-progress {
+    height: 4px;
+    margin-top: 7px;
+    border-radius: 4px;
+    background: var(--surface-2);
+    overflow: hidden;
+  }
+  .stage.is-done .stage-progress { background: var(--accent); }
+  .stage.is-active .stage-progress { background: var(--neutral-soft); }
+
+  .stage-progress > i {
+    display: block;
+    height: 100%;
+    border-radius: 4px;
+    background: var(--accent);
+    transition: width .4s ease;
+  }
+
+  .cancel-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 15px 22px;
+    border-top: 1px solid var(--divider);
+  }
+  .cancel-copy { font-size: 12px; color: var(--text-muted); }
+  .cancel-copy strong { color: var(--text); font-weight: 500; }
+
+  .log-details {
+    border-top: 1px solid var(--divider);
+  }
+  .log-details summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 13px 22px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .log-details summary::-webkit-details-marker { display: none; }
+  .log-details summary:hover { color: var(--text); }
+  .log-details summary svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2; transition: transform .15s ease; }
+  .log-details[open] summary svg { transform: rotate(90deg); }
+
+  .log {
+    max-height: 210px;
+    overflow: auto;
+    padding: 0 22px 16px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.75;
+    color: var(--text-muted);
+  }
+  .log-line { display: flex; gap: 10px; }
+  .log-time { color: var(--text-faint); flex: none; }
+
+  .error-panel { padding: 22px; }
+  .error-frame {
+    border: 1px solid #f6d3cf;
+    background: var(--danger-soft);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    color: var(--danger);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.6;
+    word-break: break-word;
+    white-space: pre-wrap;
+  }
+  .error-actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+
+  /* ── results ───────────────────────────────────────────── */
+
+  .meta-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 16px 22px;
+    gap: 16px;
+  }
+  .meta-cell { min-width: 0; }
+  .meta-label { margin-bottom: 4px; }
+  .meta-value {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+  .compare-panel { min-width: 0; display: flex; flex-direction: column; }
+  .compare-panel + .compare-panel { border-left: 1px solid var(--divider); }
+
+  .compare-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 18px;
+    border-bottom: 1px solid var(--divider);
+  }
+  .compare-head h3 { font-size: 12px; font-weight: 600; }
+  .compare-head .pill { margin-left: auto; }
+
+  .compare-body {
+    margin: 0;
+    padding: 16px 18px;
+    height: 360px;
+    overflow: auto;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.75;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: #344054;
+    background: var(--surface);
+  }
+  .compare-panel:first-child .compare-body { background: var(--surface-2); }
+
+  .readonly-note {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 18px;
+    border-top: 1px solid var(--divider);
+    font-size: 11px;
+    color: var(--text-faint);
+  }
+  .readonly-note svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+
+  .export-panel { padding: 20px 22px; }
+  .export-head { display: flex; align-items: center; gap: 9px; margin-bottom: 14px; }
+  .export-head h2 { font-size: 15px; font-weight: 600; }
+  .export-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .export-foot { margin-top: 12px; font-size: 11px; color: var(--text-faint); }
+  .export-foot a { color: var(--text-muted); text-decoration: underline; text-underline-offset: 2px; }
+  .export-foot a:hover { color: var(--accent); }
+
+  .result-banner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border: 1px solid #d2ecdf;
+    background: var(--success-soft);
+    color: var(--success);
+    border-radius: var(--radius-md);
+    font-size: 12px;
+    font-weight: 500;
+    margin-bottom: 16px;
+  }
+
+  /* ── history ───────────────────────────────────────────── */
+
+  .filter-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .table-wrap { overflow: hidden; }
+
+  table.jobs {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  table.jobs th {
+    text-align: left;
+    padding: 11px 18px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--divider);
+  }
+
+  table.jobs td {
+    padding: 13px 18px;
+    border-bottom: 1px solid var(--divider);
+    vertical-align: middle;
+    font-size: 12px;
+  }
+
+  table.jobs tr:last-child td { border-bottom: 0; }
+  table.jobs tbody tr { cursor: pointer; }
+  table.jobs tbody tr:hover { background: var(--surface-2); }
+
+  table.jobs .col-recording { width: 42%; }
+  table.jobs .col-date { width: 17%; }
+  table.jobs .col-duration { width: 13%; }
+  table.jobs .col-status { width: 15%; }
+  table.jobs .col-exports { width: 13%; }
+
+  .recording-cell { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .recording-cell .file-tile { width: 34px; height: 34px; border-radius: 9px; }
+  .recording-name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .recording-sub { font-size: 11px; color: var(--text-faint); margin-top: 1px; }
+
+  .table-foot { padding: 11px 18px; border-top: 1px solid var(--divider); font-size: 11px; color: var(--text-faint); }
+
+  .row-actions { display: flex; gap: 6px; }
+
+  /* ── settings ──────────────────────────────────────────── */
+
+  .settings-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .kv { display: flex; flex-direction: column; }
+  .kv + .kv { margin-top: 13px; padding-top: 13px; border-top: 1px solid var(--divider); }
+  .kv-label { font-size: 11px; color: var(--text-muted); margin-bottom: 2px; }
+  .kv-value { font-size: 13px; font-weight: 500; word-break: break-word; }
+  .kv-value.mono { font-size: 12px; font-weight: 400; }
+  .kv-inline { display: flex; align-items: center; gap: 7px; }
+
+  .settings-note {
+    margin-top: 14px;
+    padding: 11px 13px;
+    border-radius: var(--radius-md);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.55;
+  }
+
+  /* ── auth ──────────────────────────────────────────────── */
+
+  .auth-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(24, 34, 48, .42);
+    backdrop-filter: blur(3px);
+  }
+
+  .auth-card {
+    width: min(400px, 100%);
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: var(--shadow-pop);
+  }
+
+  .auth-card .brand { margin-bottom: 20px; }
+  .auth-card h2 { font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+  .auth-card p { margin-top: 5px; font-size: 12px; color: var(--text-muted); }
+
+  .field { margin-top: 18px; }
+  .field label { display: block; font-size: 11px; font-weight: 600; margin-bottom: 6px; }
+  .field input {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    outline: none;
+  }
+  .field input:focus { border-color: var(--accent); box-shadow: var(--focus-ring); }
+  .auth-error { margin-top: 9px; font-size: 12px; color: var(--danger); min-height: 17px; }
+  .auth-hint { margin-top: 14px; font-size: 11px; color: var(--text-faint); }
+
+  /* ── sidebar scrim + toast ─────────────────────────────── */
+
+  .sidebar-scrim {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+    background: rgba(24, 34, 48, .35);
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translate(-50%, 10px);
+    z-index: 90;
+    max-width: min(440px, calc(100vw - 32px));
+    padding: 11px 16px;
+    border-radius: 10px;
+    background: #1f2937;
+    color: #fff;
+    font-size: 12px;
+    box-shadow: var(--shadow-pop);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .18s ease, transform .18s ease;
+  }
+  .toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+  .toast.is-error { background: var(--danger); }
+
+  /* ── responsive ────────────────────────────────────────── */
+
+  @media (max-width: 1199px) {
+    .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .compare { grid-template-columns: 1fr; }
+    .compare-panel + .compare-panel { border-left: 0; border-top: 1px solid var(--divider); }
+    .compare-body { height: 300px; }
+  }
+
+  @media (max-width: 900px) {
+    .sidebar {
+      transform: translateX(-100%);
+      transition: transform .2s ease;
+      box-shadow: var(--shadow-pop);
+    }
+    body.sidebar-open .sidebar { transform: translateX(0); }
+    body.sidebar-open .sidebar-scrim { display: block; }
+    .workspace { margin-left: 0; }
+    .icon-btn { display: grid; }
+    .topbar { padding: 0 18px; }
+    .content { padding: 22px 18px 56px; }
+    .settings-grid { grid-template-columns: 1fr; }
+    .system-pill .pill-text { display: none; }
+  }
+
+  @media (max-width: 720px) {
+    .page-head { flex-direction: column; }
+    .search { max-width: none; margin-left: 0; flex-basis: 100%; }
+    .page-head h1 { font-size: 23px; }
+    .metrics { grid-template-columns: 1fr; }
+    .meta-strip { grid-template-columns: 1fr 1fr; gap: 14px; }
+    .queue-row { grid-template-columns: 34px minmax(0, 1fr) auto; }
+    .queue-row .row-chevron { display: none; }
+    .queue-row .row-remove { grid-column: 3; }
+    table.jobs { display: block; }
+    table.jobs thead { display: none; }
+    table.jobs tbody { display: flex; flex-direction: column; }
+    table.jobs tbody tr {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 2px 12px;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--divider);
+    }
+    table.jobs td { padding: 0; border: 0; }
+    table.jobs .cell-recording { grid-column: 1; }
+    table.jobs .cell-status { grid-column: 2; grid-row: 1; justify-self: end; }
+    table.jobs .cell-date { grid-column: 1; color: var(--text-muted); font-size: 11px; }
+    table.jobs .cell-duration { grid-column: 1; color: var(--text-muted); font-size: 11px; }
+    table.jobs .cell-exports { grid-column: 2; grid-row: 2 / span 2; justify-self: end; align-self: center; }
+  }
+
+  @media (max-width: 480px) {
+    .current-file { flex-wrap: wrap; }
+    .current-file-side { width: 100%; justify-content: space-between; }
+    .export-actions .btn { flex: 1; }
+    .cancel-row { flex-direction: column; align-items: flex-start; }
+  }
+
+  @media (pointer: coarse) {
+    .nav-item { min-height: 44px; }
+    .segment { height: 38px; }
+    .search input { height: 42px; }
+    .row-action { padding: 8px 10px; }
+    .chip-remove { width: 28px; height: 28px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .001ms !important;
+      scroll-behavior: auto !important;
+    }
+    .dot.is-pulse { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Primary">
+    <a class="brand" href="#home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+          <path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/>
+        </svg>
+      </span>
+      <span class="brand-name">transcriber</span>
+    </a>
+
+    <nav class="nav-group" aria-label="Workspace">
+      <div class="nav-label eyebrow">Workspace</div>
+      <a class="nav-item" id="nav-home" href="#home" data-route="home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>
+        <span>Home</span>
+      </a>
+      <a class="nav-item" id="nav-history" href="#history" data-route="history">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/><path d="M12 7v5l3 2"/></svg>
+        <span>History</span>
+        <span class="nav-badge" id="nav-history-count" hidden>0</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-divider" role="presentation"></div>
+
+    <nav class="nav-group" aria-label="Preferences">
+      <div class="nav-label eyebrow">Preferences</div>
+      <a class="nav-item" id="nav-settings" href="#settings" data-route="settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>
+        <span>Settings</span>
+      </a>
+    </nav>
+
+    <div class="privacy-card">
+      <div class="privacy-title"><span class="dot is-success"></span> Private by design</div>
+      <p>Recordings, transcripts, and exports never leave this device.</p>
+    </div>
+
+    <div class="profile">
+      <div class="avatar" aria-hidden="true">LW</div>
+      <div>
+        <div class="profile-name">Local workspace</div>
+        <div class="profile-sub">Personal device</div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="sidebar-scrim" id="sidebar-scrim" hidden></div>
+
+  <div class="workspace">
+    <header class="topbar">
+      <button class="icon-btn" id="menu-btn" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="crumbs">Workspace / <b>Transcriber</b></div>
+      <div class="topbar-right">
+        <button class="system-pill" id="system-pill" type="button" title="System readiness" aria-live="polite">
+          <span class="dot" id="system-dot"></span>
+          <span class="pill-text" id="system-text">Checking system…</span>
+        </button>
+        <button class="btn btn-secondary btn-sm" id="queue-btn" type="button" aria-controls="queue-card">
+          Queue <span class="count-pill" id="queue-btn-count" style="height:19px;padding:0 7px;">0</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="content" id="content" tabindex="-1">
+      <!-- ── Home ─────────────────────────────────────────── -->
+      <section class="view" id="view-home" hidden aria-labelledby="home-title">
+        <div class="page-head">
+          <div>
+            <h1 id="home-title">Turn recordings into clean scripts.</h1>
+            <p class="page-sub">Drop a recording and Transcriber transcribes, polishes, and exports it — entirely on this device.</p>
+          </div>
+          <div class="page-actions">
+            <span class="pill pill-plain"><span class="dot is-success"></span> Nothing leaves this machine</span>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="metrics" id="metrics" aria-label="System readiness">
+            <article class="card metric">
+              <div class="eyebrow metric-label">FFMPEG</div>
+              <div class="metric-value" id="metric-ffmpeg-value"><span class="dot"></span> Checking…</div>
+              <div class="metric-line"><span class="dot" id="metric-ffmpeg-dot"></span><span id="metric-ffmpeg-line">Verifying audio tooling</span></div>
+            </article>
+            <article class="card metric">
+              <div class="eyebrow metric-label">Whisper model</div>
+              <div class="metric-value" id="metric-whisper-value"><span class="dot"></span> Checking…</div>
+              <div class="metric-line"><span class="dot" id="metric-whisper-dot"></span><span id="metric-whisper-line">Verifying speech model</span></div>
+            </article>
+            <article class="card metric">
+              <div class="eyebrow metric-label">Qwen model</div>
+              <div class="metric-value" id="metric-qwen-value"><span class="dot"></span> Checking…</div>
+              <div class="metric-line"><span class="dot" id="metric-qwen-dot"></span><span id="metric-qwen-line">Checking local model server</span></div>
+            </article>
+            <article class="card metric">
+              <div class="eyebrow metric-label">Runtime</div>
+              <div class="metric-value" id="metric-runtime-value"><span class="dot"></span> Checking…</div>
+              <div class="metric-line"><span class="dot" id="metric-runtime-dot"></span><span id="metric-runtime-line">Environment health</span></div>
+            </article>
+          </div>
+
+          <section class="card upload-card" aria-labelledby="upload-title">
+            <div class="dropzone" id="dropzone">
+              <div class="upload-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+              </div>
+              <h2 class="upload-title" id="upload-title">Drop your media files here</h2>
+              <p class="upload-help">Drag and drop, or choose files to add them to the queue.</p>
+              <div class="format-row" id="format-row" aria-label="Supported formats">
+                <span class="format-pill">MP4</span>
+                <span class="format-pill">MKV</span>
+                <span class="format-pill">MOV</span>
+                <span class="format-pill">WEBM</span>
+                <span class="format-pill">AVI</span>
+                <span class="format-pill">M4V</span>
+                <span class="format-pill">MPG</span>
+                <span class="format-pill">MPEG</span>
+              </div>
+              <div class="upload-actions">
+                <button class="btn btn-secondary" id="choose-btn" type="button">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                  Choose files
+                </button>
+                <button class="btn btn-primary" id="add-btn" type="button" disabled>Add to queue</button>
+              </div>
+              <p class="upload-quiet">Multiple files supported · Files are processed locally</p>
+              <input type="file" id="file-input" multiple hidden
+                     accept=".mp4,.mkv,.mov,.webm,.avi,.m4v,.mpg,.mpeg">
+            </div>
+            <div class="file-chips" id="file-chips" hidden></div>
+            <div class="notice" id="notice" role="status" hidden></div>
+          </section>
+
+          <section class="card" id="queue-card" aria-labelledby="queue-title">
+            <div class="card-head">
+              <h2 id="queue-title">Processing queue</h2>
+              <span class="count-pill" id="queue-count-pill">0 files</span>
+            </div>
+            <div id="queue-list" aria-live="polite"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ── History ──────────────────────────────────────── -->
+      <section class="view" id="view-history" hidden aria-labelledby="history-title">
+        <div class="page-head">
+          <div>
+            <h1 id="history-title">Transcription history</h1>
+            <p class="page-sub">All your previous recordings and exported scripts.</p>
+          </div>
+          <div class="page-actions">
+            <a class="btn btn-primary" href="#home">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              New transcription
+            </a>
+          </div>
+        </div>
+
+        <div class="filter-row">
+          <div class="segmented" role="group" aria-label="Filter jobs">
+            <button class="segment" type="button" data-filter="all" aria-pressed="true">All jobs</button>
+            <button class="segment" type="button" data-filter="done" aria-pressed="false">Completed</button>
+            <button class="segment" type="button" data-filter="failed" aria-pressed="false">Failed</button>
+          </div>
+          <div class="search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+            <label class="sr-only" for="search-input">Search recordings</label>
+            <input type="search" id="search-input" placeholder="Search recordings…" autocomplete="off">
+          </div>
+        </div>
+
+        <section class="card table-wrap" aria-label="Job history">
+          <table class="jobs" id="history-table">
+            <thead>
+              <tr>
+                <th class="col-recording" scope="col">Recording</th>
+                <th class="col-date" scope="col">Date</th>
+                <th class="col-duration" scope="col">Duration</th>
+                <th class="col-status" scope="col">Status</th>
+                <th class="col-exports" scope="col">Exports</th>
+              </tr>
+            </thead>
+            <tbody id="history-body"></tbody>
+          </table>
+          <div class="table-foot" id="history-foot"></div>
+          <div class="empty-state" id="history-empty" hidden>
+            <div class="empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/><path d="M12 7v5l3 2"/></svg>
+            </div>
+            <strong id="history-empty-title">No past jobs yet</strong>
+            <p id="history-empty-copy">Finished, failed, and interrupted jobs land here. Start with a recording on Home.</p>
+          </div>
+        </section>
+      </section>
+
+      <!-- ── Settings ─────────────────────────────────────── -->
+      <section class="view" id="view-settings" hidden aria-labelledby="settings-title">
+        <div class="page-head">
+          <div>
+            <h1 id="settings-title">Settings</h1>
+            <p class="page-sub">Read-only diagnostics for this local workspace.</p>
+          </div>
+          <div class="page-actions">
+            <span class="pill pill-plain"><span class="dot is-success"></span> Local backend</span>
+          </div>
+        </div>
+
+        <div class="settings-grid" id="settings-grid">
+          <section class="card card-pad" aria-labelledby="settings-models">
+            <h2 class="section-title" id="settings-models" style="margin-bottom:14px;">Models</h2>
+            <div id="settings-models-body"></div>
+          </section>
+          <section class="card card-pad" aria-labelledby="settings-runtime">
+            <h2 class="section-title" id="settings-runtime" style="margin-bottom:14px;">Runtime</h2>
+            <div id="settings-runtime-body"></div>
+          </section>
+          <section class="card card-pad" aria-labelledby="settings-storage">
+            <h2 class="section-title" id="settings-storage" style="margin-bottom:14px;">Storage</h2>
+            <div id="settings-storage-body"></div>
+            <div class="settings-note">Uploads and artifacts are kept until you delete them manually from the file system.</div>
+          </section>
+          <section class="card card-pad" aria-labelledby="settings-access">
+            <h2 class="section-title" id="settings-access" style="margin-bottom:14px;">Access</h2>
+            <div id="settings-access-body"></div>
+            <div class="settings-note">The access token is never rendered here. See the README for how authentication is configured.</div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ── Job (Processing / Results) ───────────────────── -->
+      <section class="view" id="view-job" hidden aria-labelledby="job-title">
+        <div class="sr-only" id="job-live" aria-live="polite"></div>
+        <div id="job-root"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="auth-overlay" id="auth" hidden>
+  <div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <a class="brand" href="#home" tabindex="-1">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+          <path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/>
+        </svg>
+      </span>
+      <span class="brand-name">transcriber</span>
+    </a>
+    <h2 id="auth-title">Unlock this workspace</h2>
+    <p>Enter the access token printed by the server to load your jobs.</p>
+    <form id="auth-form" novalidate>
+      <div class="field">
+        <label for="token">Access token</label>
+        <input id="token" type="password" autocomplete="current-password" spellcheck="false">
+      </div>
+      <div class="auth-error" id="auth-error" role="alert"></div>
+      <button class="btn btn-primary btn-block" id="auth-go" type="submit">Unlock</button>
+    </form>
+    <p class="auth-hint">The token is stored in an HttpOnly cookie and never saved in this page.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+
+const $ = (id) => document.getElementById(id);
+
+/* ── constants ─────────────────────────────────────────── */
+
+const ACTIVE_STAGES = new Set([
+  "queued", "extract", "transcribe", "polish", "structure", "summary",
+  "export",
+]);
+const RUNNING_STAGES = new Set([
+  "extract", "transcribe", "polish", "structure", "summary", "export",
+]);
+const SETTLED_STAGES = new Set(["done", "error", "interrupted", "cancelled"]);
+const FAILED_STAGES = new Set(["error", "interrupted", "cancelled"]);
+const ALLOWED_EXT = new Set([
+  ".mp4", ".mkv", ".mov", ".webm", ".avi", ".m4v", ".mpg", ".mpeg",
+]);
+
+const STEPS = [
+  { key: "extract", title: "Extract audio",
+    desc: "Pulling a clean audio track from the recording." },
+  { key: "transcribe", title: "Transcribe speech",
+    desc: "Whisper converts speech into timed segments." },
+  { key: "polish", title: "Polish transcript",
+    desc: "Qwen removes filler and fixes punctuation." },
+  { key: "structure", title: "Structure sections",
+    desc: "Headings and paragraphs shape the finished script." },
+  { key: "summary", title: "Derived summary",
+    desc: "Optional highlights layered on the transcript." },
+  { key: "export", title: "Prepare exports",
+    desc: "Writes Markdown, PDF, and supporting artifacts." },
+];
+const STEP_KEYS = STEPS.map((step) => step.key);
+
+const POLL_MS = 1500;
+const HEALTH_MS = 30000;
+const HISTORY_LIMIT = 200;
+const LOG_LIMIT = 80;
+
+const EMPTY_QUEUE_TITLE = "The queue is empty";
+const EMPTY_QUEUE_COPY =
+  "Drop a recording above and it will take the next seat.";
+const HISTORY_EMPTY_TITLE = "No past jobs yet";
+const HISTORY_EMPTY_COPY =
+  "Finished, failed, and interrupted jobs land here. Start with a recording on Home.";
+
+const ICON_FILE =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>';
+const ICON_CHEVRON =
+  '<svg class="row-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+const ICON_CLOCK =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+const ICON_LOCK =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
+const ICON_DOWNLOAD =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>';
+const ICON_RETRY =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/></svg>';
+
+/* ── state ─────────────────────────────────────────────── */
+
+const state = {
+  jobs: new Map(),            // job_id -> payload
+  seq: new Map(),             // job_id -> creation tie-breaker
+  nextSeq: 0,
+  logs: new Map(),            // job_id -> [{at, text}]
+  runningSince: new Map(),    // job_id -> first time seen running
+  summarySkipped: new Set(),  // job_id -> derived extras were skipped
+  loaded: false,
+  loadFailed: false,
+  historyCeiling: false,
+
+  health: null,
+  healthAt: 0,
+  healthFailed: false,
+
+  route: { view: "home" },
+  routeKey: "",
+  jobId: null,
+  jobSig: "",
+  liveKey: "",
+  logOpen: new Set(),
+
+  transcripts: new Map(),     // job_id -> {loading, data, error}
+
+  filter: "all",
+  search: "",
+  searchTimer: null,
+
+  files: [],
+  uploading: false,
+  uploadQueue: [],
+
+  queueSig: "",
+  historySig: "",
+
+  pollTimer: null,
+  polling: false,
+  healthTimer: null,
+  healthBusy: false,
+
+  authShown: false,
+};
+
+/* ── formatting helpers ────────────────────────────────── */
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  }[char]));
+}
+
+function plural(count, singular, pluralForm) {
+  return count === 1 ? singular : (pluralForm || `${singular}s`);
+}
+
+function formatBytes(bytes) {
+  const value = Number(bytes);
+  if (!Number.isFinite(value) || value <= 0) return "";
+  const units = ["B", "KB", "MB", "GB"];
+  let size = value;
+  let unit = 0;
+  while (size >= 1024 && unit < units.length - 1) {
+    size /= 1024;
+    unit += 1;
+  }
+  return `${size >= 10 || unit === 0 ? Math.round(size) : size.toFixed(1)} ${units[unit]}`;
+}
+
+function formatDuration(seconds) {
+  const total = Number(seconds);
+  if (!Number.isFinite(total) || total <= 0) return "—";
+  const whole = Math.round(total);
+  const hours = Math.floor(whole / 3600);
+  const minutes = Math.floor((whole % 3600) / 60);
+  const secs = whole % 60;
+  if (hours) return `${hours}:${String(minutes).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  return `${minutes}:${String(secs).padStart(2, "0")}`;
+}
+
+function formatEta(seconds) {
+  const total = Math.max(0, Math.round(seconds));
+  if (total < 45) return "Less than a minute remaining";
+  const minutes = Math.round(total / 60);
+  if (minutes < 60) return `About ${minutes} min remaining`;
+  const hours = Math.floor(minutes / 60);
+  return `About ${hours} hr ${minutes % 60} min remaining`;
+}
+
+function formatClock(date) {
+  return new Date(date).toLocaleTimeString([], {
+    hour: "2-digit", minute: "2-digit", second: "2-digit",
+  });
+}
+
+function formatJobDate(iso) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "—";
+  const now = new Date();
+  const startOfDay = (value) => new Date(value.getFullYear(), value.getMonth(), value.getDate());
+  const dayDiff = Math.round((startOfDay(now) - startOfDay(date)) / 86400000);
+  const time = date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  if (dayDiff === 0) return `Today, ${time}`;
+  if (dayDiff === 1) return `Yesterday, ${time}`;
+  return date.toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" });
+}
+
+function extensionOf(filename) {
+  const match = /\.([^.]+)$/.exec(String(filename || ""));
+  return match ? match[1].toUpperCase() : "FILE";
+}
+
+function jobDuration(job) {
+  const value = job && job.result ? job.result.duration_seconds : null;
+  return Number.isFinite(Number(value)) ? Number(value) : null;
+}
+
+function jobBytes(job) {
+  const value = job && job.result ? job.result.source_bytes : null;
+  return Number.isFinite(Number(value)) ? Number(value) : null;
+}
+
+function jobMeta(job) {
+  const parts = [extensionOf(job.filename)];
+  const duration = jobDuration(job);
+  if (duration) parts.push(formatDuration(duration));
+  const bytes = jobBytes(job);
+  if (bytes) parts.push(formatBytes(bytes));
+  if (!duration && job.upload_bytes) parts.push(formatBytes(job.upload_bytes));
+  return parts.join(" · ");
+}
+
+function statusInfo(job) {
+  if (!job) return { label: "—", cls: "" };
+  if (job.stage === "queued") {
+    return { label: Number(job.position) === 0 ? "Queued · next" : "Queued", cls: "" };
+  }
+  if (RUNNING_STAGES.has(job.stage)) {
+    return { label: job.cancel_requested ? "Cancelling" : "Processing", cls: "pill-running" };
+  }
+  if (job.stage === "done") return { label: "Completed", cls: "pill-done" };
+  if (job.stage === "error") return { label: "Failed", cls: "pill-error" };
+  if (job.stage === "interrupted") return { label: "Interrupted", cls: "pill-interrupted" };
+  if (job.stage === "cancelled") return { label: "Cancelled", cls: "pill-cancelled" };
+  return { label: "—", cls: "" };
+}
+
+function pill(job) {
+  const info = statusInfo(job);
+  const dotClass = info.cls === "pill-done" ? "is-success"
+    : info.cls === "pill-error" ? "is-danger"
+    : info.cls === "pill-interrupted" ? "is-warning"
+    : info.cls === "pill-running" ? "is-accent is-pulse" : "";
+  return `<span class="pill ${info.cls}"><span class="dot ${dotClass}"></span>${escapeHtml(info.label)}</span>`;
+}
+
+function jobListSorted() {
+  return [...state.jobs.values()].sort((a, b) => {
+    const byDate = String(b.created_at || "").localeCompare(String(a.created_at || ""));
+    if (byDate) return byDate;
+    return (state.seq.get(b.job_id) || 0) - (state.seq.get(a.job_id) || 0);
+  });
+}
+
+function activeJobs() {
+  return jobListSorted()
+    .filter((job) => ACTIVE_STAGES.has(job.stage))
+    .sort((a, b) => {
+      const rank = (job) => (RUNNING_STAGES.has(job.stage) ? -1 : Number(job.position) || 0);
+      return rank(a) - rank(b);
+    });
+}
+
+function settledJobs() {
+  return jobListSorted().filter((job) => SETTLED_STAGES.has(job.stage));
+}
+
+/* ── transport and auth ────────────────────────────────── */
+
+class AuthError extends Error {}
+
+async function apiFetch(url, options = {}) {
+  const response = await fetch(url, { credentials: "same-origin", ...options });
+  if (response.status === 401) {
+    showAuth();
+    throw new AuthError("Unauthorized");
+  }
+  return response;
+}
+
+async function readError(response) {
+  try {
+    const body = await response.json();
+    if (body && typeof body.detail === "string") return body.detail;
+    if (body && body.detail) return JSON.stringify(body.detail);
+  } catch (error) {
+    /* not JSON */
+  }
+  return `Request failed (HTTP ${response.status})`;
+}
+
+function showAuth() {
+  if (state.authShown) return;
+  stopPolling();
+  state.authShown = true;
+  state.uploadQueue = [];
+  $("auth").hidden = false;
+  $("auth-error").textContent = "";
+  document.querySelector(".app").inert = true;
+  $("system-text").textContent = "Locked";
+  $("system-dot").className = "dot";
+  $("system-pill").className = "system-pill";
+  document.body.classList.add("is-locked");
+  $("menu-btn").disabled = true;
+  $("queue-btn").disabled = true;
+  queueMicrotask(() => $("token").focus());
+}
+
+$("auth-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const token = $("token").value.trim();
+  if (!token) {
+    $("auth-error").textContent = "Enter the token printed by the server.";
+    return;
+  }
+  $("auth-go").disabled = true;
+  $("auth-error").textContent = "";
+  try {
+    // One request bootstraps the HttpOnly cookie; a data request then proves
+    // the token was accepted without persisting it in the page.
+    const boot = await fetch(`/?token=${encodeURIComponent(token)}`, {
+      credentials: "same-origin", cache: "no-store",
+    });
+    if (!boot.ok) {
+      $("auth-error").textContent = `Could not unlock (HTTP ${boot.status}).`;
+      return;
+    }
+    const check = await fetch("/jobs?limit=1", {
+      credentials: "same-origin", cache: "no-store",
+    });
+    if (check.status === 401) {
+      $("auth-error").textContent =
+        "That token was not accepted. Check the value and try again.";
+      return;
+    }
+    $("token").value = "";
+    location.reload();
+  } catch (error) {
+    $("auth-error").textContent =
+      "Could not reach the transcriber. Is it still running?";
+  } finally {
+    $("auth-go").disabled = false;
+  }
+});
+
+function stripTokenFromUrl() {
+  const url = new URL(location.href);
+  if (!url.searchParams.has("token")) return;
+  url.searchParams.delete("token");
+  const query = url.searchParams.toString();
+  window.history.replaceState(
+    null, "", url.pathname + (query ? `?${query}` : "") + url.hash);
+}
+
+/* ── toast ─────────────────────────────────────────────── */
+
+let toastTimer = null;
+function toast(message, { error = false } = {}) {
+  const node = $("toast");
+  node.textContent = message;
+  node.classList.toggle("is-error", error);
+  node.classList.add("is-visible");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => node.classList.remove("is-visible"), 4200);
+}
+
+/* ── health ────────────────────────────────────────────── */
+
+function healthReady(health) {
+  return !!health && Array.isArray(health.problems) && health.problems.length === 0;
+}
+
+async function loadHealth(force = false) {
+  if (state.healthBusy) return;
+  if (!force && state.health && Date.now() - state.healthAt < 5000) return;
+  state.healthBusy = true;
+  try {
+    const response = await apiFetch("/health", { cache: "no-store" });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    state.health = await response.json();
+    state.healthAt = Date.now();
+    state.healthFailed = false;
+  } catch (error) {
+    if (error instanceof AuthError) return;
+    state.healthFailed = true;
+  } finally {
+    state.healthBusy = false;
+  }
+  renderSystem();
+  if (state.route.view === "settings") renderSettings();
+}
+
+function setDot(node, cls) {
+  if (!node) return;
+  node.className = `dot${cls ? ` ${cls}` : ""}`;
+}
+
+function renderSystem() {
+  const health = state.health;
+  const pillNode = $("system-pill");
+  const dotNode = $("system-dot");
+  const textNode = $("system-text");
+
+  const setMetric = (name, value, line, variant, dotClass) => {
+    const valueNode = $(`metric-${name}-value`);
+    const lineNode = $(`metric-${name}-line`);
+    const metricDot = $(`metric-${name}-dot`);
+    if (valueNode) {
+      valueNode.innerHTML = `<span class="dot ${dotClass || ""}"></span>${escapeHtml(value)}`;
+      valueNode.classList.toggle("is-danger", variant === "danger");
+      valueNode.classList.toggle("is-warning", variant === "warning");
+    }
+    if (lineNode) lineNode.textContent = line;
+    setDot(metricDot, dotClass);
+  };
+
+  if (!health) {
+    const line = state.healthFailed ? "Status unavailable" : "Checking system…";
+    ["ffmpeg", "whisper", "qwen", "runtime"].forEach((name) => {
+      setMetric(name, state.healthFailed ? "Unknown" : "Checking…", line, "", "");
+    });
+    pillNode.className = "system-pill";
+    setDot(dotNode, state.healthFailed ? "is-warning" : "");
+    textNode.textContent = state.healthFailed ? "Status unavailable" : "Checking system…";
+    if (state.healthFailed) {
+      ["ffmpeg", "whisper", "qwen", "runtime"].forEach((name) => {
+        const valueNode = $(`metric-${name}-value`);
+        if (valueNode) valueNode.classList.add("is-warning");
+      });
+    }
+    return;
+  }
+
+  const ffmpegOk = !!health.ffmpeg?.ok;
+  const llmOk = !!health.llm?.ok;
+  const ollamaOk = !!health.ollama?.ok;
+  const problems = health.problems || [];
+
+  const whisperModel = health.whisper?.model || health.whisper_model || "—";
+  const whisperLoaded = health.whisper?.loaded;
+  const whisperValue = `${String(whisperModel).replace(/^./, (c) => c.toUpperCase())} · ${whisperLoaded ? "loaded" : "ready"}`;
+
+  setMetric("ffmpeg", ffmpegOk ? "Installed" : "Missing",
+    ffmpegOk ? "Ready to extract audio" : "ffmpeg not found on PATH",
+    ffmpegOk ? "" : "danger", ffmpegOk ? "is-success" : "is-danger");
+  setMetric("whisper", whisperValue, "Ready to transcribe", "", "is-success");
+  setMetric("qwen", llmOk ? "Connected locally" : "Unreachable",
+    llmOk ? "Ready to refine" : "Local model server is not ready",
+    llmOk ? "" : "danger", llmOk ? "is-success" : "is-danger");
+  setMetric("runtime", problems.length ? `${problems.length} ${plural(problems.length, "issue")}` : "All checks passed",
+    problems.length ? problems[0] : "Environment healthy",
+    problems.length ? "danger" : "", problems.length ? "is-danger" : "is-success");
+
+  const severe = !ffmpegOk || !ollamaOk || !llmOk;
+  if (!problems.length) {
+    pillNode.className = "system-pill is-success";
+    setDot(dotNode, "is-success");
+    textNode.textContent = "All systems operational";
+  } else if (severe) {
+    pillNode.className = "system-pill is-danger";
+    setDot(dotNode, "is-danger");
+    textNode.textContent = problems.length === 1 ? "1 system issue" : `${problems.length} system issues`;
+  } else {
+    pillNode.className = "system-pill is-warning";
+    setDot(dotNode, "is-warning");
+    textNode.textContent = problems.length === 1 ? "1 system issue" : `${problems.length} system issues`;
+  }
+
+  $("queue-btn-count").textContent = String(activeJobs().length);
+  $("nav-history-count").textContent = String(settledJobs().length);
+  $("nav-history-count").hidden = settledJobs().length === 0;
+}
+
+/* ── routing ───────────────────────────────────────────── */
+
+function currentRoute() {
+  const raw = (location.hash || "#home").replace(/^#/, "");
+  if (raw.startsWith("job/")) {
+    const [, id, mode] = raw.split("/");
+    if (id) return { view: "job", id: decodeURIComponent(id), mode: mode || "" };
+  }
+  if (raw === "history") return { view: "history" };
+  if (raw === "settings") return { view: "settings" };
+  if (raw === "queue") return { view: "home", scrollQueue: true };
+  return { view: "home" };
+}
+
+function applyJobShim() {
+  const url = new URL(location.href);
+  if (!url.searchParams.has("job")) return;
+  const id = url.searchParams.get("job");
+  url.searchParams.delete("job");
+  const query = url.searchParams.toString();
+  const hash = id ? `#job/${encodeURIComponent(id)}` : "#home";
+  window.history.replaceState(
+    null, "", url.pathname + (query ? `?${query}` : "") + hash);
+}
+
+function applyRoute() {
+  const route = currentRoute();
+  const routeKey = `${route.view}:${route.id || ""}:${route.mode || ""}`;
+  const changed = routeKey !== state.routeKey;
+  state.route = route;
+  state.routeKey = routeKey;
+  state.view = route.view;
+  state.jobId = route.id || null;
+  if (changed) state.jobSig = "";
+
+  $("view-home").hidden = route.view !== "home";
+  $("view-history").hidden = route.view !== "history";
+  $("view-settings").hidden = route.view !== "settings";
+  $("view-job").hidden = route.view !== "job";
+
+  for (const nav of [$("nav-home"), $("nav-history"), $("nav-settings")]) {
+    nav.setAttribute("aria-current",
+      nav.dataset.route === route.view ? "page" : "false");
+  }
+
+  document.title = route.view === "history" ? "History · Transcriber"
+    : route.view === "settings" ? "Settings · Transcriber"
+    : route.view === "job" ? "Job · Transcriber"
+    : "Transcriber";
+
+  renderAll();
+
+  if (changed) {
+    $("content").focus({ preventScroll: true });
+    closeSidebar({ restoreFocus: false });
+  }
+
+  if (route.scrollQueue) {
+    requestAnimationFrame(() => {
+      const card = $("queue-card");
+      card.scrollIntoView({ behavior: "smooth", block: "center" });
+      const title = $("queue-title");
+      title.setAttribute("tabindex", "-1");
+      title.focus({ preventScroll: true });
+    });
+  }
+
+  if (route.view === "job" && route.id && !state.jobs.has(route.id)) {
+    loadJob(route.id);
+  }
+  if (route.view === "settings") renderSettings();
+}
+
+function navigateJob(jobId) {
+  const hash = `#job/${encodeURIComponent(jobId)}`;
+  if (location.hash === hash) applyRoute();
+  else location.hash = hash;
+}
+
+/* ── sidebar (mobile) ──────────────────────────────────── */
+
+function openSidebar() {
+  document.body.classList.add("sidebar-open");
+  $("sidebar-scrim").hidden = false;
+  $("menu-btn").setAttribute("aria-expanded", "true");
+  $("sidebar").querySelector("a")?.focus();
+}
+
+function closeSidebar({ restoreFocus = true } = {}) {
+  if (!document.body.classList.contains("sidebar-open")) return;
+  document.body.classList.remove("sidebar-open");
+  $("sidebar-scrim").hidden = true;
+  $("menu-btn").setAttribute("aria-expanded", "false");
+  if (restoreFocus) $("menu-btn").focus();
+}
+
+$("menu-btn").addEventListener("click", () => {
+  if (document.body.classList.contains("sidebar-open")) closeSidebar();
+  else openSidebar();
+});
+$("sidebar-scrim").addEventListener("click", () => closeSidebar());
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") closeSidebar();
+});
+
+/* ── data ingestion ────────────────────────────────────── */
+
+function noteSeq(jobId) {
+  if (!jobId || state.seq.has(jobId)) return;
+  state.seq.set(jobId, state.nextSeq);
+  state.nextSeq += 1;
+}
+
+function recordLog(job, previous) {
+  if (!state.logs.has(job.job_id)) state.logs.set(job.job_id, []);
+  const lines = state.logs.get(job.job_id);
+  const text = job.detail || statusInfo(job).label;
+  if (!previous || previous.stage !== job.stage || previous.detail !== job.detail) {
+    lines.push({ at: new Date(), text });
+    if (lines.length > LOG_LIMIT) lines.splice(0, lines.length - LOG_LIMIT);
+  }
+}
+
+function ingestJobs(jobs) {
+  // /jobs is newest-first. Walk oldest-to-newest so sequence numbers follow
+  // creation order even when uploads share a timestamp.
+  for (const job of [...jobs].reverse()) {
+    if (!job || !job.job_id) continue;
+    noteSeq(job.job_id);
+    const previous = state.jobs.get(job.job_id);
+    state.jobs.set(job.job_id, job);
+    recordLog(job, previous);
+    if (job.result && job.result.summary) state.summarySkipped.delete(job.job_id);
+    else if (job.stage === "summary" && /skip/i.test(job.detail || "")) {
+      state.summarySkipped.add(job.job_id);
+    } else if (job.stage === "done") {
+      state.summarySkipped.add(job.job_id);
+    }
+    if (RUNNING_STAGES.has(job.stage)) {
+      if (!state.runningSince.has(job.job_id)) {
+        state.runningSince.set(job.job_id, Date.now());
+      }
+    } else {
+      state.runningSince.delete(job.job_id);
+    }
+  }
+}
+
+function hasActiveWork() {
+  for (const job of state.jobs.values()) {
+    if (ACTIVE_STAGES.has(job.stage)) return true;
+  }
+  return false;
+}
+
+async function refreshJobs() {
+  if (state.polling) return;
+  state.polling = true;
+  try {
+    const response = await apiFetch(`/jobs?limit=${HISTORY_LIMIT}`, { cache: "no-store" });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    const incoming = Array.isArray(data.jobs) ? data.jobs : [];
+    ingestJobs(incoming);
+    state.historyCeiling = incoming.length >= HISTORY_LIMIT;
+    state.loaded = true;
+    state.loadFailed = false;
+  } catch (error) {
+    if (error instanceof AuthError) return;
+    state.loadFailed = true;
+  } finally {
+    state.polling = false;
+  }
+  renderAll();
+  maybeLoadTranscript();
+}
+
+async function loadJob(jobId) {
+  if (!jobId) return;
+  try {
+    const response = await apiFetch(`/jobs/${encodeURIComponent(jobId)}`, { cache: "no-store" });
+    if (response.ok) {
+      const job = await response.json();
+      ingestJobs([job]);
+      renderAll();
+      maybeLoadTranscript();
+    }
+  } catch (error) {
+    /* the polling loop reports the generic failure state */
+  }
+}
+
+function schedulePoll() {
+  if (state.pollTimer || state.authShown) return;
+  state.pollTimer = setTimeout(() => {
+    state.pollTimer = null;
+    pollOnce();
+  }, POLL_MS);
+}
+
+function stopPolling() {
+  if (state.pollTimer) clearTimeout(state.pollTimer);
+  state.pollTimer = null;
+}
+
+function startPolling(immediate = false) {
+  if (state.authShown) return;
+  if (immediate) {
+    if (state.polling) return;
+    pollOnce();
+  } else {
+    schedulePoll();
+  }
+}
+
+async function pollOnce() {
+  await refreshJobs();
+  if (hasActiveWork()) schedulePoll();
+}
+
+/* ── job mutations ─────────────────────────────────────── */
+
+async function cancelJob(jobId) {
+  const job = state.jobs.get(jobId);
+  const wasQueued = job && job.stage === "queued";
+  try {
+    const response = await apiFetch(`/jobs/${encodeURIComponent(jobId)}`, { method: "DELETE" });
+    if (response.status === 202) {
+      const body = await response.json().catch(() => ({}));
+      if (job) job.cancel_requested = true;
+      toast(body.detail || "Cancels after the current step");
+      state.jobSig = "";
+      renderAll();
+      startPolling(true);
+      return;
+    }
+    if (response.ok) {
+      state.jobs.delete(jobId);
+      toast("Removed from the queue");
+      if (state.route.view === "job" && state.route.id === jobId) {
+        location.hash = "#home";
+      } else {
+        renderAll();
+      }
+      startPolling(true);
+      return;
+    }
+    toast(await readError(response), { error: true });
+  } catch (error) {
+    if (!(error instanceof AuthError)) {
+      toast(wasQueued ? "Could not remove the job." : "Could not cancel the job.", { error: true });
+    }
+  }
+}
+
+async function retryJob(jobId) {
+  try {
+    const response = await apiFetch(`/jobs/${encodeURIComponent(jobId)}/retry`, { method: "POST" });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      toast(body.detail || `Retry failed (HTTP ${response.status})`, { error: true });
+      return;
+    }
+    toast("Retrying with a fresh job");
+    startPolling(true);
+    if (body.job_id) navigateJob(body.job_id);
+  } catch (error) {
+    if (!(error instanceof AuthError)) toast("Could not retry the job.", { error: true });
+  }
+}
+
+/* ── home: queue ───────────────────────────────────────── */
+
+function queueCountLabel(active) {
+  if (!active.length) return "0 files";
+  const running = active.filter((job) => RUNNING_STAGES.has(job.stage)).length;
+  const queued = active.length - running;
+  if (running && queued) return `${queued} queued · ${running} running`;
+  if (running) return `${running} running`;
+  return `${queued} ${plural(queued, "file")}`;
+}
+
+function queueRow(job) {
+  const action = job.stage === "queued"
+    ? `<button class="row-action row-remove" type="button" data-action="remove" data-job="${escapeHtml(job.job_id)}">Remove</button>`
+    : ICON_CHEVRON;
+  const detail = job.detail && job.detail !== statusInfo(job).label
+    ? ` · ${job.detail}` : "";
+  return `
+    <div class="queue-row" data-job="${escapeHtml(job.job_id)}">
+      <div class="file-tile" aria-hidden="true">${ICON_FILE}</div>
+      <div style="min-width:0">
+        <a class="row-title" href="#job/${escapeHtml(job.job_id)}"
+           title="${escapeHtml(job.filename)}">${escapeHtml(job.filename)}</a>
+        <div class="row-meta">${escapeHtml(jobMeta(job))}${escapeHtml(detail)}</div>
+      </div>
+      <div>${pill(job)}</div>
+      <div>${action}</div>
+    </div>`;
+}
+
+function renderQueue() {
+  const active = activeJobs();
+  const signature = active.map((job) => [
+    job.job_id, job.stage, job.detail, job.position,
+    job.cancel_requested ? 1 : 0,
+  ].join(":")).join("|");
+  if (signature === state.queueSig) return;
+  state.queueSig = signature;
+
+  $("queue-count-pill").textContent = queueCountLabel(active);
+  $("queue-btn-count").textContent = String(active.length);
+  $("queue-btn").setAttribute("aria-label",
+    active.length ? `Queue, ${active.length} active ${plural(active.length, "job")}` : "Queue, no active jobs");
+
+  const list = $("queue-list");
+  if (!active.length) {
+    list.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon" aria-hidden="true">${ICON_CLOCK}</div>
+        <strong>${EMPTY_QUEUE_TITLE}</strong>
+        <p>${EMPTY_QUEUE_COPY}</p>
+      </div>`;
+    return;
+  }
+  list.innerHTML = `<div class="queue-list">${active.map(queueRow).join("")}</div>`;
+}
+
+function renderHome() {
+  renderQueue();
+}
+
+$("queue-btn").addEventListener("click", () => {
+  if (state.route.view === "home") {
+    const card = $("queue-card");
+    card.scrollIntoView({ behavior: "smooth", block: "center" });
+    const title = $("queue-title");
+    title.setAttribute("tabindex", "-1");
+    title.focus({ preventScroll: true });
+  } else {
+    location.hash = "#queue";
+  }
+});
+
+$("queue-list").addEventListener("click", (event) => {
+  const remove = event.target.closest('[data-action="remove"]');
+  if (remove) {
+    event.preventDefault();
+    event.stopPropagation();
+    cancelJob(remove.dataset.job);
+    return;
+  }
+  const row = event.target.closest("[data-job]");
+  if (row) navigateJob(row.dataset.job);
+});
+
+/* ── job view: processing ──────────────────────────────── */
+
+function capitalise(value) {
+  const text = String(value || "");
+  return text ? text[0].toUpperCase() + text.slice(1) : text;
+}
+
+function etaFor(job) {
+  const progress = Number(job.progress) || 0;
+  if (progress <= 0.08 || progress >= 0.95) return "";
+  const startedAt = job.started_at
+    ? new Date(job.started_at).getTime()
+    : state.runningSince.get(job.job_id);
+  if (!startedAt) return "";
+  const elapsed = (Date.now() - startedAt) / 1000;
+  if (!Number.isFinite(elapsed) || elapsed < 5) return "";
+  const remaining = elapsed * (1 - progress) / progress;
+  if (!Number.isFinite(remaining) || remaining <= 0 || remaining > 6 * 3600) return "";
+  return formatEta(remaining);
+}
+
+function stageState(job, step, index) {
+  const activeIndex = STEP_KEYS.indexOf(job.stage);
+  const summaryMissing = state.summarySkipped.has(job.job_id);
+  if (job.stage === "done") {
+    return step.key === "summary" && summaryMissing ? "skipped" : "done";
+  }
+  if (activeIndex === -1) return "waiting";
+  if (index < activeIndex) {
+    return step.key === "summary" && summaryMissing ? "skipped" : "done";
+  }
+  if (index === activeIndex) {
+    return step.key === "summary" && /skip/i.test(job.detail || "")
+      ? "skipped" : "active";
+  }
+  return "waiting";
+}
+
+function stageRow(job, step, index) {
+  const status = stageState(job, step, index);
+  const number = String(index + 1).padStart(2, "0");
+  let stateClass = "is-waiting";
+  let statePill = `<span class="pill">Waiting</span>`;
+  if (status === "done") {
+    stateClass = "is-done";
+    statePill = `<span class="pill pill-done"><span class="dot is-success"></span>Complete</span>`;
+  } else if (status === "active") {
+    stateClass = "is-active";
+    statePill = `<span class="pill pill-running"><span class="dot is-accent is-pulse"></span>In progress</span>`;
+  } else if (status === "skipped") {
+    stateClass = "is-skipped";
+    statePill = `<span class="pill pill-skipped">Skipped</span>`;
+  }
+
+  let bar = "";
+  if (status === "done") {
+    bar = `<div class="stage-progress"><i style="width:100%"></i></div>`;
+  } else if (status === "active") {
+    const width = Math.max(2, Math.min(100, Math.round((Number(job.progress) || 0) * 100)));
+    bar = `<div class="stage-progress"><i style="width:${width}%"></i></div>`;
+  }
+
+  return `
+    <div class="stage ${stateClass}">
+      <div class="stage-num" aria-hidden="true">${number}</div>
+      <div class="stage-main">
+        <div class="stage-title">${escapeHtml(step.title)}</div>
+        <div class="stage-desc">${escapeHtml(step.desc)}</div>
+        ${bar}
+      </div>
+      <div>${statePill}</div>
+    </div>`;
+}
+
+function logHtml(job) {
+  const lines = state.logs.get(job.job_id) || [];
+  const open = state.logOpen.has(job.job_id) ? " open" : "";
+  const body = lines.length
+    ? lines.map((line) => `
+        <div class="log-line">
+          <span class="log-time">${formatClock(line.at)}</span>
+          <span>${escapeHtml(line.text)}</span>
+        </div>`).join("")
+    : `<div class="log-line"><span>Waiting for the first stage…</span></div>`;
+  return `
+    <details class="log-details" id="job-log" data-job="${escapeHtml(job.job_id)}"${open}>
+      <summary>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        Stage log
+      </summary>
+      <div class="log">${body}</div>
+    </details>`;
+}
+
+function cancelRow(job) {
+  if (SETTLED_STAGES.has(job.stage)) return "";
+  if (job.stage === "queued") {
+    return `
+      <div class="cancel-row">
+        <div class="cancel-copy"><strong>This job has not started yet.</strong> Removing it frees its seat in the queue.</div>
+        <button class="btn btn-secondary btn-sm" type="button" data-action="cancel" data-job="${escapeHtml(job.job_id)}">Remove from queue</button>
+      </div>`;
+  }
+  if (job.cancel_requested) {
+    return `
+      <div class="cancel-row">
+        <div class="cancel-copy"><strong>Cancels after the current step.</strong> The worker will stop as soon as this step finishes.</div>
+        <button class="btn btn-secondary btn-sm" type="button" disabled>Cancelling…</button>
+      </div>`;
+  }
+  return `
+    <div class="cancel-row">
+      <div class="cancel-copy"><strong>Cancels after the current step.</strong> A running Whisper pass cannot be interrupted mid-segment.</div>
+      <button class="btn btn-secondary btn-sm" type="button" data-action="cancel" data-job="${escapeHtml(job.job_id)}">Cancel job</button>
+    </div>`;
+}
+
+function processingHtml(job) {
+  const queued = job.stage === "queued";
+  const title = queued ? "Waiting in the queue" : "Processing recording";
+  const subtitle = queued
+    ? "This recording starts automatically as soon as a worker is free."
+    : "Your file stays on this device while each step runs.";
+  const eta = etaFor(job);
+  return `
+    <div class="page-head">
+      <div>
+        <h1 id="job-title">${title}</h1>
+        <p class="page-sub">${escapeHtml(subtitle)}</p>
+      </div>
+      <div class="page-actions">${pill(job)}</div>
+    </div>
+    <div class="stack">
+      <section class="card current-file" aria-label="Current recording">
+        <div class="file-tile-lg" aria-hidden="true">${ICON_FILE}</div>
+        <div class="current-file-main">
+          <div class="row-title" title="${escapeHtml(job.filename)}">${escapeHtml(job.filename)}</div>
+          <div class="row-meta">${escapeHtml(jobMeta(job))}</div>
+        </div>
+        <div class="current-file-side">${pill(job)}</div>
+      </section>
+
+      <section class="card" aria-label="Processing steps">
+        <div class="stage-head">
+          <h2 class="section-title">Processing steps</h2>
+          <span class="eta">${escapeHtml(eta)}</span>
+        </div>
+        <div class="stages">
+          ${STEPS.map((step, index) => stageRow(job, step, index)).join("")}
+        </div>
+        ${cancelRow(job)}
+        ${logHtml(job)}
+      </section>
+    </div>`;
+}
+
+/* ── job view: terminal states ─────────────────────────── */
+
+function terminalHtml(job) {
+  if (job.stage === "error") {
+    return `
+      <div class="page-head">
+        <div>
+          <h1 id="job-title">This job failed</h1>
+          <p class="page-sub">${escapeHtml(job.filename)} · no exports were written.</p>
+        </div>
+        <div class="page-actions">${pill(job)}</div>
+      </div>
+      <div class="stack">
+        <section class="card error-panel" aria-label="Failure details">
+          <div class="eyebrow" style="margin-bottom:8px;">Failure details</div>
+          <div class="error-frame">${escapeHtml(job.error || "The pipeline stopped unexpectedly.")}</div>
+          <div class="error-actions">
+            <button class="btn btn-primary" type="button" data-action="retry" data-job="${escapeHtml(job.job_id)}">
+              ${ICON_RETRY} Retry
+            </button>
+            <a class="btn btn-secondary" href="#history">Open history</a>
+          </div>
+        </section>
+      </div>`;
+  }
+
+  const interrupted = job.stage === "interrupted";
+  const title = interrupted ? "This job was interrupted" : "This job was cancelled";
+  const copy = interrupted
+    ? "The server restarted before this recording finished. The source file is still on disk."
+    : "Cancellation was requested between stages, so no exports were written. The source file is still on disk.";
+  return `
+    <div class="page-head">
+      <div>
+        <h1 id="job-title">${title}</h1>
+        <p class="page-sub">${escapeHtml(job.filename)}</p>
+      </div>
+      <div class="page-actions">${pill(job)}</div>
+    </div>
+    <div class="stack">
+      <section class="card card-pad" aria-label="Job state">
+        <p class="small muted" style="max-width:560px;">${escapeHtml(copy)}</p>
+        ${job.detail ? `<p class="micro faint" style="margin-top:8px;">${escapeHtml(job.detail)}</p>` : ""}
+        <div class="error-actions">
+          <button class="btn btn-primary" type="button" data-action="retry" data-job="${escapeHtml(job.job_id)}">
+            ${ICON_RETRY} Retry
+          </button>
+          <a class="btn btn-secondary" href="#history">Open history</a>
+        </div>
+      </section>
+    </div>`;
+}
+
+/* ── job view: results ─────────────────────────────────── */
+
+function artifactStem(result) {
+  const markdown = result && result.markdown;
+  if (typeof markdown !== "string") return null;
+  const match = /^\/output\/([A-Za-z0-9._-]+)\.md$/.exec(markdown);
+  return match ? match[1] : null;
+}
+
+function resultsHtml(job, transcript) {
+  const data = transcript && transcript.data;
+  const result = job.result || {};
+  const artifacts = { ...(result || {}), ...((data && data.artifacts) || {}) };
+  const title = (data && data.title) || result.title || job.filename;
+  const duration = (data && data.duration_seconds) ?? result.duration_seconds;
+  const language = (data && data.language) || result.language || "—";
+  const whisper = state.health?.whisper?.model;
+  const models = `${whisper ? capitalise(whisper) : "Whisper"} + Qwen`;
+  const stem = artifactStem(artifacts);
+
+  let comparison;
+  if (transcript && transcript.loading) {
+    comparison = `
+      <div class="compare">
+        <div class="compare-panel">
+          <div class="compare-head"><h3>Original transcript</h3><span class="pill pill-plain">WHISPER</span></div>
+          <pre class="compare-body">Loading transcript…</pre>
+        </div>
+        <div class="compare-panel">
+          <div class="compare-head"><h3>Cleaned script</h3><span class="pill pill-plain">QWEN</span></div>
+          <pre class="compare-body">Loading transcript…</pre>
+        </div>
+      </div>`;
+  } else if (transcript && transcript.error) {
+    comparison = `
+      <div class="compare" style="grid-template-columns:1fr">
+        <div class="compare-panel">
+          <div class="empty-state">
+            <div class="empty-icon" aria-hidden="true">${ICON_FILE}</div>
+            <strong>Transcript preview unavailable</strong>
+            <p>${escapeHtml(transcript.error)} The exports below are still available.</p>
+          </div>
+        </div>
+      </div>`;
+  } else {
+    const verbatim = (data && data.verbatim) || "";
+    const polished = (data && data.polished) || "";
+    comparison = `
+      <div class="compare">
+        <div class="compare-panel">
+          <div class="compare-head"><h3>Original transcript</h3><span class="pill pill-plain">WHISPER</span></div>
+          <pre class="compare-body" tabindex="0">${escapeHtml(verbatim || "No verbatim transcript was written for this job.")}</pre>
+        </div>
+        <div class="compare-panel">
+          <div class="compare-head"><h3>Cleaned script</h3><span class="pill pill-plain">QWEN</span></div>
+          <pre class="compare-body" tabindex="0">${escapeHtml(polished || "No cleaned transcript was written for this job.")}</pre>
+        </div>
+      </div>`;
+  }
+
+  const downloadFormats = [artifacts.pdf, artifacts.markdown].filter(Boolean).length;
+  const exportButtons = [
+    artifacts.pdf
+      ? `<a class="btn btn-primary" href="${escapeHtml(artifacts.pdf)}" download>${ICON_DOWNLOAD} Download PDF</a>`
+      : "",
+    artifacts.markdown
+      ? `<a class="btn btn-secondary" href="${escapeHtml(artifacts.markdown)}" download>${ICON_DOWNLOAD} Download Markdown</a>`
+      : "",
+    artifacts.summary
+      ? `<a class="btn btn-secondary" href="${escapeHtml(artifacts.summary)}" download>${ICON_DOWNLOAD} Summary</a>`
+      : "",
+  ].filter(Boolean).join("");
+
+  const footLinks = [];
+  if (stem) footLinks.push(`<a href="/output/${escapeHtml(stem)}.zip" download>Download all (.zip)</a>`);
+  if (artifacts.verbatim) footLinks.push(`<a href="${escapeHtml(artifacts.verbatim)}" download>Verbatim + timestamps</a>`);
+  if (artifacts.segments_json) footLinks.push(`<a href="${escapeHtml(artifacts.segments_json)}" download>Segments (.json)</a>`);
+
+  return `
+    <div class="result-banner"><span class="dot is-success"></span> Job complete — exports are ready.</div>
+    <div class="page-head">
+      <div>
+        <h1 id="job-title">Your script is ready</h1>
+        <p class="page-sub">${escapeHtml(title)} · cleaned and exported on this device.</p>
+      </div>
+      <div class="page-actions"><span class="pill pill-done"><span class="dot is-success"></span>Completed</span></div>
+    </div>
+    <div class="stack">
+      <section class="card meta-strip" aria-label="Recording details">
+        <div class="meta-cell">
+          <div class="eyebrow meta-label">Source file</div>
+          <div class="meta-value" title="${escapeHtml(job.filename)}">${escapeHtml(job.filename)}</div>
+        </div>
+        <div class="meta-cell">
+          <div class="eyebrow meta-label">Duration</div>
+          <div class="meta-value">${escapeHtml(formatDuration(duration))}</div>
+        </div>
+        <div class="meta-cell">
+          <div class="eyebrow meta-label">Language</div>
+          <div class="meta-value">${escapeHtml(language)}</div>
+        </div>
+        <div class="meta-cell">
+          <div class="eyebrow meta-label">Models</div>
+          <div class="meta-value">${escapeHtml(models)}</div>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Transcript comparison">
+        <div class="card-head">
+          <h2>Transcript comparison</h2>
+          <span class="count-pill">2 versions</span>
+        </div>
+        ${comparison}
+        <div class="readonly-note">${ICON_LOCK} Read-only preview · download to edit</div>
+      </section>
+
+      <section class="card export-panel" aria-label="Exports">
+        <div class="export-head">
+          <h2>Exports</h2>
+          <span class="count-pill">${downloadFormats} ${plural(downloadFormats, "format")} available</span>
+        </div>
+        <div class="export-actions">${exportButtons || '<span class="small muted">No export files were found for this job.</span>'}</div>
+        <div class="export-foot">${footLinks.join(" · ")}</div>
+      </section>
+    </div>`;
+}
+
+/* ── job view: transcript fetch + render ──────────────── */
+
+async function loadTranscript(jobId) {
+  const existing = state.transcripts.get(jobId);
+  if (existing && (existing.loading || existing.data)) return;
+  state.transcripts.set(jobId, { loading: true, data: null, error: null });
+  renderJob();
+  try {
+    const response = await apiFetch(`/jobs/${encodeURIComponent(jobId)}/transcript`, { cache: "no-store" });
+    if (!response.ok) {
+      state.transcripts.set(jobId, {
+        loading: false, data: null, error: await readError(response),
+      });
+    } else {
+      state.transcripts.set(jobId, {
+        loading: false, data: await response.json(), error: null,
+      });
+    }
+  } catch (error) {
+    if (error instanceof AuthError) return;
+    state.transcripts.set(jobId, {
+      loading: false, data: null, error: "Could not load the transcript preview.",
+    });
+  }
+  state.jobSig = "";
+  renderJob();
+}
+
+function maybeLoadTranscript() {
+  if (state.route.view !== "job" || !state.jobId) return;
+  const job = state.jobs.get(state.jobId);
+  if (job && job.stage === "done" && !state.transcripts.has(job.job_id)) {
+    loadTranscript(job.job_id);
+  }
+}
+
+function announceJob(job) {
+  const key = `${job.job_id}:${job.stage}`;
+  if (state.liveKey === key) return;
+  state.liveKey = key;
+  const node = $("job-live");
+  if (!node) return;
+  if (job.stage === "done") {
+    node.textContent = "Job complete. Your script is ready.";
+  } else if (job.stage === "error") {
+    node.textContent = "Job failed.";
+  } else if (job.stage === "interrupted") {
+    node.textContent = "Job interrupted by a server restart.";
+  } else if (job.stage === "cancelled") {
+    node.textContent = "Job cancelled.";
+  } else if (job.stage === "queued") {
+    node.textContent = "Job queued.";
+  } else {
+    const step = STEPS.find((entry) => entry.key === job.stage);
+    node.textContent = step
+      ? `${step.title}. ${job.detail || "In progress."}`
+      : (job.detail || "Working.");
+  }
+}
+
+function renderJob() {
+  const root = $("job-root");
+  if (state.route.view !== "job" || !state.jobId) {
+    root.innerHTML = "";
+    return;
+  }
+  const job = state.jobs.get(state.jobId);
+  if (!job) {
+    if (!state.loaded && !state.loadFailed) {
+      root.innerHTML = `<div class="empty-state"><strong>Loading job…</strong><p>Fetching the latest stage.</p></div>`;
+    } else {
+      root.innerHTML = `
+        <div class="empty-state" style="padding-top:70px;">
+          <div class="empty-icon" aria-hidden="true">${ICON_CLOCK}</div>
+          <strong>Job not found</strong>
+          <p>This job id is not in the local history. It may have been removed.</p>
+          <a class="btn btn-secondary btn-sm" style="margin-top:10px;" href="#history">Open history</a>
+        </div>`;
+    }
+    return;
+  }
+
+  announceJob(job);
+  const forceProcessing = state.route.mode === "processing";
+  const transcript = state.transcripts.get(job.job_id);
+  const signature = [
+    job.job_id, job.stage, Math.round((Number(job.progress) || 0) * 100),
+    job.detail, job.cancel_requested ? 1 : 0, job.error || "",
+    transcript ? (transcript.loading ? "loading" : transcript.error ? `err:${transcript.error}` : "data") : "none",
+  ].join("|");
+  if (signature === state.jobSig) return;
+  state.jobSig = signature;
+
+  if (job.stage === "done" && !forceProcessing) {
+    root.innerHTML = resultsHtml(job, transcript);
+    if (!transcript) loadTranscript(job.job_id);
+  } else if (SETTLED_STAGES.has(job.stage) && !forceProcessing) {
+    root.innerHTML = terminalHtml(job);
+  } else {
+    root.innerHTML = processingHtml(job);
+  }
+}
+
+$("job-root").addEventListener("click", (event) => {
+  const action = event.target.closest("[data-action]");
+  if (!action) return;
+  const jobId = action.dataset.job;
+  if (action.dataset.action === "cancel") cancelJob(jobId);
+  else if (action.dataset.action === "retry") retryJob(jobId);
+});
+
+document.addEventListener("toggle", (event) => {
+  const details = event.target;
+  if (!details || details.id !== "job-log") return;
+  const jobId = details.dataset.job;
+  if (!jobId) return;
+  if (details.open) state.logOpen.add(jobId);
+  else state.logOpen.delete(jobId);
+}, true);
+
+function renderAll() {
+  renderSystem();
+  renderHome();
+  renderHistory();
+  renderSettings();
+  renderJob();
+}
+
+/* ── history ───────────────────────────────────────────── */
+
+function historyMatches(job) {
+  if (state.filter === "done" && job.stage !== "done") return false;
+  if (state.filter === "failed" && !FAILED_STAGES.has(job.stage)) return false;
+  if (state.search) {
+    const needle = state.search.toLowerCase();
+    if (!String(job.filename || "").toLowerCase().includes(needle)) return false;
+  }
+  return true;
+}
+
+function historyRow(job) {
+  const result = job.result || {};
+  const exports = [];
+  if (result.pdf) exports.push("PDF");
+  if (result.markdown) exports.push("MD");
+  return `
+    <tr data-job="${escapeHtml(job.job_id)}" tabindex="0" role="link"
+        aria-label="Open ${escapeHtml(job.filename)}, ${escapeHtml(statusInfo(job).label)}">
+      <td class="cell-recording">
+        <div class="recording-cell">
+          <div class="file-tile" aria-hidden="true">${ICON_FILE}</div>
+          <div style="min-width:0">
+            <div class="recording-name" title="${escapeHtml(job.filename)}">${escapeHtml(job.filename)}</div>
+            <div class="recording-sub">Local file</div>
+          </div>
+        </div>
+      </td>
+      <td class="cell-date">${escapeHtml(formatJobDate(job.created_at))}</td>
+      <td class="cell-duration mono">${escapeHtml(formatDuration(jobDuration(job)))}</td>
+      <td class="cell-status">${pill(job)}</td>
+      <td class="cell-exports ${exports.length ? "" : "faint"}">${exports.join(" · ") || "—"}</td>
+    </tr>`;
+}
+
+function renderHistory() {
+  const all = settledJobs();
+  const rows = all.filter(historyMatches);
+  const signature = [
+    state.filter, state.search, state.loaded ? 1 : 0,
+    state.loadFailed ? 1 : 0, state.historyCeiling ? 1 : 0,
+    ...rows.map((job) => [
+      job.job_id, job.stage, job.detail,
+      job.result && job.result.pdf ? 1 : 0,
+      job.result && job.result.markdown ? 1 : 0,
+    ].join(":")),
+  ].join("|");
+  if (signature === state.historySig) return;
+  state.historySig = signature;
+
+  const body = $("history-body");
+  body.innerHTML = rows.map(historyRow).join("");
+
+  const isEmpty = rows.length === 0;
+  $("history-table").hidden = isEmpty;
+  $("history-empty").hidden = !isEmpty;
+
+  if (isEmpty) {
+    const filtered = state.filter !== "all" || state.search;
+    $("history-empty-title").textContent = filtered ? "No matching jobs" : HISTORY_EMPTY_TITLE;
+    $("history-empty-copy").textContent = filtered
+      ? "Try a different filter, or clear the search to see every recording."
+      : HISTORY_EMPTY_COPY;
+  }
+
+  const ceiling = state.historyCeiling;
+  let foot = "";
+  if (!state.loaded) foot = state.loadFailed ? "History could not be loaded." : "Loading history…";
+  else if (rows.length) {
+    if (!state.search && state.filter === "all" && ceiling) {
+      foot = "Showing latest 200 jobs";
+    } else {
+      foot = `Showing ${rows.length} of ${all.length} ${plural(all.length, "job")}`;
+    }
+  }
+  $("history-foot").textContent = foot;
+  $("history-foot").hidden = !foot;
+
+  $("nav-history-count").textContent = String(all.length);
+  $("nav-history-count").hidden = all.length === 0;
+}
+
+$("search-input").addEventListener("input", (event) => {
+  const value = event.target.value;
+  clearTimeout(state.searchTimer);
+  state.searchTimer = setTimeout(() => {
+    state.search = value.trim();
+    renderHistory();
+  }, 150);
+});
+
+document.querySelectorAll("[data-filter]").forEach((button) => {
+  button.addEventListener("click", () => {
+    state.filter = button.dataset.filter;
+    document.querySelectorAll("[data-filter]").forEach((other) => {
+      other.setAttribute("aria-pressed", other === button ? "true" : "false");
+    });
+    renderHistory();
+  });
+});
+
+$("history-body").addEventListener("click", (event) => {
+  const row = event.target.closest("[data-job]");
+  if (row) navigateJob(row.dataset.job);
+});
+
+$("history-body").addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" && event.key !== " ") return;
+  const row = event.target.closest("[data-job]");
+  if (!row) return;
+  event.preventDefault();
+  navigateJob(row.dataset.job);
+});
+
+/* ── settings ──────────────────────────────────────────── */
+
+function kv(label, value, { mono = false, tone = "" } = {}) {
+  const dot = tone ? `<span class="dot ${tone === "ok" ? "is-success" : tone === "bad" ? "is-danger" : "is-warning"}"></span>` : "";
+  return `
+    <div class="kv">
+      <div class="kv-label">${escapeHtml(label)}</div>
+      <div class="kv-value ${mono ? "mono" : ""} ${tone === "bad" ? "is-danger" : ""}">
+        ${dot ? `<span class="kv-inline">${dot}` : ""}${escapeHtml(value)}${dot ? "</span>" : ""}
+      </div>
+    </div>`;
+}
+
+function renderSettings() {
+  if (state.route.view !== "settings" && state.view !== "settings") return;
+  const health = state.health;
+  const paths = health?.paths || {};
+  const unknown = state.healthFailed ? "Unavailable" : "—";
+  const whisper = health?.whisper?.model || health?.whisper_model || unknown;
+  const llm = health?.llm?.model || health?.llm_model || unknown;
+  const ffmpegOk = health?.ffmpeg?.ok;
+  const ollamaOk = health?.ollama?.ok;
+  const llmOk = health?.llm?.ok;
+
+  $("settings-models-body").innerHTML = [
+    kv("Whisper model", whisper),
+    kv("LLM model", llm),
+    kv("Device", health?.device || unknown),
+    kv("Backend", health?.backend || unknown),
+  ].join("");
+
+  $("settings-runtime-body").innerHTML = [
+    kv("FFmpeg", ffmpegOk === undefined ? unknown : ffmpegOk ? "Installed" : "Missing",
+      { tone: ffmpegOk === undefined ? "" : ffmpegOk ? "ok" : "bad" }),
+    kv("Ollama", ollamaOk === undefined ? unknown : ollamaOk ? "Reachable" : "Unreachable",
+      { tone: ollamaOk === undefined ? "" : ollamaOk ? "ok" : "bad" }),
+    kv("LLM model pulled", llmOk === undefined ? unknown : llmOk ? "Yes" : "No",
+      { tone: llmOk === undefined ? "" : llmOk ? "ok" : "bad" }),
+    kv("Whisper weights", health?.whisper?.loaded ? "Loaded this session" : "Loaded on first use"),
+  ].join("");
+
+  $("settings-storage-body").innerHTML = [
+    kv("Uploads", paths.uploads || unknown, { mono: true }),
+    kv("Work directory", paths.work || unknown, { mono: true }),
+    kv("Output", paths.output || unknown, { mono: true }),
+    kv("Database", paths.database || unknown, { mono: true }),
+  ].join("");
+
+  $("settings-access-body").innerHTML = [
+    kv("Auth token", health?.auth_required ? "Required" : "Not set",
+      { tone: health ? (health.auth_required ? "warn" : "ok") : "" }),
+    kv("Workspace", "This device only", { tone: "ok" }),
+    kv("Network exposure", "Local backend"),
+  ].join("");
+}
+
+/* ── upload ────────────────────────────────────────────── */
+
+function showUploadNotice(text, { error = false } = {}) {
+  const notice = $("notice");
+  notice.textContent = text;
+  notice.classList.toggle("is-error", error);
+  notice.hidden = false;
+}
+
+function clearUploadNotice() {
+  const notice = $("notice");
+  notice.textContent = "";
+  notice.hidden = true;
+}
+
+function renderFileChips() {
+  const wrap = $("file-chips");
+  wrap.hidden = state.files.length === 0;
+  wrap.innerHTML = state.files.map((file, index) => `
+    <span class="file-chip">
+      <span class="chip-name" title="${escapeHtml(file.name)}">${escapeHtml(file.name)}</span>
+      <span class="chip-size">${escapeHtml(formatBytes(file.size))}</span>
+      <button class="chip-remove" type="button" data-remove-file="${index}"
+              aria-label="Remove ${escapeHtml(file.name)}">×</button>
+    </span>`).join("");
+  refreshAddButton();
+}
+
+function refreshAddButton() {
+  const button = $("add-btn");
+  const count = state.files.length;
+  button.disabled = count === 0 || state.uploading;
+  button.textContent = state.uploading
+    ? `Uploading ${state.uploadQueue.length} ${plural(state.uploadQueue.length, "file")}…`
+    : count ? `Add ${count} ${plural(count, "file")} to queue` : "Add to queue";
+  $("choose-btn").disabled = state.uploading;
+  $("file-input").disabled = state.uploading;
+}
+
+function addFiles(fileList) {
+  clearUploadNotice();
+  const rejected = [];
+  const duplicates = [];
+  let added = 0;
+  for (const file of Array.from(fileList || [])) {
+    const extension = `.${String(file.name).split(".").pop().toLowerCase()}`;
+    if (!ALLOWED_EXT.has(extension)) {
+      rejected.push(file.name);
+      continue;
+    }
+    const duplicate = state.files.some((existing) =>
+      existing.name === file.name && existing.size === file.size);
+    if (duplicate) {
+      duplicates.push(file.name);
+      continue;
+    }
+    state.files.push(file);
+    added += 1;
+  }
+  renderFileChips();
+  if (rejected.length) {
+    showUploadNotice(
+      `Unsupported ${plural(rejected.length, "file")}: ${rejected.join(", ")}. ` +
+      "Use MP4, MKV, MOV, WEBM, AVI, M4V, MPG, or MPEG.", { error: true });
+  } else if (duplicates.length) {
+    showUploadNotice(`${duplicates.join(", ")} ${duplicates.length === 1 ? "is" : "are"} already selected.`);
+  } else if (added) {
+    clearUploadNotice();
+  }
+}
+
+function removeFile(index) {
+  state.files.splice(index, 1);
+  renderFileChips();
+}
+
+$("choose-btn").addEventListener("click", () => $("file-input").click());
+$("file-input").addEventListener("change", (event) => {
+  addFiles(event.target.files);
+  event.target.value = "";
+});
+
+$("file-chips").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-remove-file]");
+  if (!button) return;
+  removeFile(Number(button.dataset.removeFile));
+});
+
+const dropzone = $("dropzone");
+["dragenter", "dragover"].forEach((name) => {
+  dropzone.addEventListener(name, (event) => {
+    event.preventDefault();
+    dropzone.classList.add("is-over");
+  });
+});
+["dragleave", "dragend"].forEach((name) => {
+  dropzone.addEventListener(name, () => dropzone.classList.remove("is-over"));
+});
+dropzone.addEventListener("drop", (event) => {
+  event.preventDefault();
+  dropzone.classList.remove("is-over");
+  addFiles(event.dataTransfer.files);
+});
+window.addEventListener("dragover", (event) => event.preventDefault());
+window.addEventListener("drop", (event) => event.preventDefault());
+
+async function uploadOne(file) {
+  const response = await apiFetch(
+    `/upload?name=${encodeURIComponent(file.name)}`,
+    { method: "POST", body: file });
+  if (!response.ok) {
+    throw new Error(await readError(response));
+  }
+  return response.json();
+}
+
+async function uploadAll() {
+  if (state.uploading || !state.files.length) return;
+  const queue = [...state.files];
+  state.files = [];
+  state.uploadQueue = queue;
+  state.uploading = true;
+  renderFileChips();
+  clearUploadNotice();
+
+  let firstJobId = null;
+  const failures = [];
+  for (const file of queue) {
+    try {
+      const body = await uploadOne(file);
+      if (body && body.job_id && !firstJobId) firstJobId = body.job_id;
+    } catch (error) {
+      if (error instanceof AuthError) {
+        state.uploading = false;
+        state.uploadQueue = [];
+        renderFileChips();
+        return;
+      }
+      failures.push(`${file.name}: ${error.message}`);
+    }
+  }
+
+  state.uploading = false;
+  state.uploadQueue = [];
+  refreshAddButton();
+  if (failures.length) {
+    showUploadNotice(failures.join(" · "), { error: true });
+    toast(failures[0], { error: true });
+  }
+  startPolling(true);
+  if (firstJobId) navigateJob(firstJobId);
+}
+
+$("add-btn").addEventListener("click", uploadAll);
+
+/* ── boot ──────────────────────────────────────────────── */
+
+window.addEventListener("hashchange", () => {
+  applyRoute();
+  startPolling(true);
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && state.authShown === false) {
+    loadHealth(true);
+    if (hasActiveWork()) startPolling(true);
+  }
+});
+
+async function boot() {
+  stripTokenFromUrl();
+  applyJobShim();
+  applyRoute();
+  await Promise.allSettled([loadHealth(true), refreshJobs()]);
+  renderAll();
+  maybeLoadTranscript();
+  if (hasActiveWork()) schedulePoll();
+  state.healthTimer = setInterval(() => {
+    if (!document.hidden && !state.authShown) loadHealth(true);
+  }, HEALTH_MS);
+}
+
+boot();
+</script>
+</body>
+</html>

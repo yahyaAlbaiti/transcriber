@@ -1,0 +1,20 @@
+__pycache__/
+*.py[cod]
+.venv/
+uploads/
+work/
+output/
+transcriber.db
+transcriber.db-*
+.pytest_cache/
+.env
+.env.*
+
+# Local-only working docs and agent tooling
+.agents/
+plan/
+docs/plans/*
+!docs/plans/ui-ux-improvements.md
+docs/history/
+filename.sh.save
+skills-lock.json

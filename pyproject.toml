@@ -2,6 +2,7 @@
 name = "transcriber"
 version = "0.1.0"
 description = "Local video-to-markdown/PDF transcript polisher"
+license = { text = "MIT" }
 authors = [
     { name = "yahya", email = "289394192+yahyaAlbaiti@users.noreply.github.com" }
 ]

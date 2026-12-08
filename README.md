@@ -32,6 +32,7 @@ And because a transcript is a record, it never silently rewrites what was said.
 - [Tests](#tests)
 - [Honest limitations](#limitations)
 - [Project layout](#layout)
+- [License](#license)
 
 <a id="why"></a>
 
@@ -277,10 +278,23 @@ The suite covers atomic export/rollback, windowed structure merging, derived fai
 | `db.py` | SQLite job-history mirror and interrupted recovery |
 | `static/index.html` | Zero-framework single-page UI |
 | `static/fonts/` | Bundled Inter and IBM Plex Mono woff2 files |
+| `static/fonts/LICENSE-*.txt` | SIL OFL 1.1 licenses for the bundled fonts |
 | `tests/` | Pytest harness for export, windowing, DB, and queue/API behavior |
 | `uploads/`, `work/`, `output/` | Runtime dirs (gitignored); `work/` is auto-cleaned |
 | `transcriber.db` | Runtime job history (gitignored) |
 | `pyproject.toml` / `uv.lock` | uv-managed dependencies |
+| `LICENSE` | MIT project license |
+
+<a id="license"></a>
+
+## License
+
+MIT — see [`LICENSE`](LICENSE).
+
+The bundled fonts are distributed under the SIL Open Font License 1.1:
+
+- **Inter** — copyright © 2016 The Inter Project Authors; see [`static/fonts/LICENSE-Inter.txt`](static/fonts/LICENSE-Inter.txt).
+- **IBM Plex Mono** — copyright © 2017 IBM Corp.; see [`static/fonts/LICENSE-IBMPlexMono.txt`](static/fonts/LICENSE-IBMPlexMono.txt).
 
 ---
 
